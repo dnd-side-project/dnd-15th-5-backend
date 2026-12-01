@@ -204,6 +204,14 @@ class AccountWithdrawalIntegrationTest {
                 placeId
         );
         jdbcTemplate.update("""
+                INSERT INTO user_towns (user_id, administrative_dong_name, latitude, longitude)
+                VALUES (?, '성수2가3동', 37.54, 127.05)
+                """, user.getId());
+        jdbcTemplate.update("""
+                INSERT INTO report_summary_exposure (user_id, exposure_date, selected_type)
+                VALUES (?, CURRENT_DATE, 'EXPLORER')
+                """, user.getId());
+        jdbcTemplate.update("""
                 INSERT INTO notifications (
                     user_id, type, title, body, push_status
                 ) VALUES (?, 'FRIDAY_REMINDER', '탈퇴 테스트 알림', '탈퇴 테스트 알림 내용', 'SENT')
@@ -294,6 +302,16 @@ class AccountWithdrawalIntegrationTest {
         )).isZero();
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM place_likes WHERE user_id = ?",
+                Integer.class,
+                user.getId()
+        )).isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM user_towns WHERE user_id = ?",
+                Integer.class,
+                user.getId()
+        )).isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM report_summary_exposure WHERE user_id = ?",
                 Integer.class,
                 user.getId()
         )).isZero();
