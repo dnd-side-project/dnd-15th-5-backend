@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -41,6 +42,7 @@ import java.util.stream.Collectors;
 @Service
 public class ConsumptionQueryService {
 
+    private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
     private static final String UNKNOWN_PLACE_NAME = "알 수 없는 가게";
     private static final PlaceSummaryInfo UNKNOWN_PLACE_SUMMARY =
             new PlaceSummaryInfo(UNKNOWN_PLACE_NAME, null, null, null, null);
@@ -53,6 +55,10 @@ public class ConsumptionQueryService {
     private final PlaceThumbnailBatchLookup placeThumbnailBatchLookup;
     private final StickerQueryService stickerQueryService;
     private final ConsumptionVisualBatchResolver consumptionVisualBatchResolver;
+
+    public boolean hasPastRecords(Long userId) {
+        return consumptionRepository.existsByUserIdAndPurchaseDateBefore(userId, LocalDate.now(SEOUL));
+    }
 
     public ConsumptionDetailInfo getDetail(Long userId, Long consumptionId) {
         Consumption consumption = consumptionRepository.findByIdAndUserId(consumptionId, userId)

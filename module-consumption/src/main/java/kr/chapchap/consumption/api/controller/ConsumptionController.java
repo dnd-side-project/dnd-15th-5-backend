@@ -9,6 +9,7 @@ import kr.chapchap.consumption.api.request.ConsumptionSaveRequest;
 import kr.chapchap.consumption.api.response.ConsumptionDetailResponse;
 import kr.chapchap.consumption.api.response.ConsumptionScrollResponse;
 import kr.chapchap.consumption.api.response.FrequentPlaceResponse;
+import kr.chapchap.consumption.api.response.PastRecordsResponse;
 import kr.chapchap.consumption.api.response.PlaceDetailResponse;
 import kr.chapchap.consumption.api.response.PlaceVisitScrollResponse;
 import kr.chapchap.consumption.api.response.VisitedPlaceMarkerResponse;
@@ -58,6 +59,16 @@ public class ConsumptionController {
     private final VisitedPlaceQueryService visitedPlaceQueryService;
     private final FrequentPlaceQueryService frequentPlaceQueryService;
     private final PlaceDetailQueryService placeDetailQueryService;
+
+    @Operation(
+            summary = "과거 소비기록 보유 여부 조회",
+            description = "로그인한 사용자의 소비일을 한국 시간(Asia/Seoul) 기준 오늘과 비교합니다. "
+                    + "오늘 소비한 기록과 삭제된 기록은 제외하며, 조건에 맞는 기록이 없으면 false를 반환합니다."
+    )
+    @GetMapping("/has-past-records")
+    public ApiResponse<PastRecordsResponse> getPastRecordsStatus(@ChapChapUserId Long userId) {
+        return ApiResponse.success(new PastRecordsResponse(consumptionQueryService.hasPastRecords(userId)));
+    }
 
     @Operation(summary = "소비기록 한 건 조회", description = "본인의 소비기록을 조회합니다. 수정 화면에 필요한 장소·스티커·사진·입력값을 반환합니다.")
     @GetMapping("/{consumptionId}")
