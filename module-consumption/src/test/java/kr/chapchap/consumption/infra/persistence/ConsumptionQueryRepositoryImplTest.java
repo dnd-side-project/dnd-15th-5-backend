@@ -75,6 +75,27 @@ class ConsumptionQueryRepositoryImplTest {
     }
 
     @Test
+    void 과거_소비기록_보유_여부를_조회하면_마지막_과거_기록_삭제_전에는_true_삭제_후에는_false를_반환한다() {
+        // given
+        LocalDate today = LocalDate.of(2026, 12, 1);
+        Consumption yesterday = createConsumption(1L, today.minusDays(1), LocalTime.NOON);
+        consumptionRepository.saveAll(List.of(
+                yesterday,
+                createConsumption(1L, today, LocalTime.NOON),
+                createConsumption(2L, today.minusDays(1), LocalTime.NOON)
+        ));
+
+        // when
+        boolean beforeDelete = consumptionRepository.existsByUserIdAndPurchaseDateBefore(1L, today);
+        consumptionRepository.delete(yesterday);
+        boolean afterDelete = consumptionRepository.existsByUserIdAndPurchaseDateBefore(1L, today);
+
+        // then
+        assertThat(beforeDelete).isTrue();
+        assertThat(afterDelete).isFalse();
+    }
+
+    @Test
     void 첫_조회는_커서_없이_최신순으로_가져온다() {
         // given
         Consumption julyLate = createConsumption(1L, LocalDate.of(2026, 7, 20), LocalTime.of(20, 0));
