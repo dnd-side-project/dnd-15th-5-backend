@@ -8,12 +8,16 @@ put_secure_parameter() {
 
   parameter_value="$(cat)"
 
+  # Standard 등급은 값이 4096자를 넘으면 저장 자체가 실패한다(.env에 큰 값인
+  # FIREBASE_SERVICE_ACCOUNT_JSON이 추가된 이후로 한도를 넘김). Intelligent-Tiering은
+  # 작을 땐 Standard로 저장해 비용을 그대로 두고, 한도를 넘을 때만 자동으로 Advanced로
+  # 올려 저장하므로 수동으로 등급을 관리할 필요가 없다.
   aws ssm put-parameter \
     --name "$parameter_name" \
     --value "$parameter_value" \
     --type SecureString \
     --key-id "$kms_key_id" \
-    --tier Standard \
+    --tier Intelligent-Tiering \
     --overwrite > /dev/null
 }
 
