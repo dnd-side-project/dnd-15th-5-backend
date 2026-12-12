@@ -11,16 +11,20 @@ import kr.chapchap.report.api.response.ReportSuccessCode;
 import kr.chapchap.report.api.response.CurrentStatusResponse;
 import kr.chapchap.report.api.response.MonthlyReportResponse;
 import kr.chapchap.report.api.response.PersonaCardResponse;
+import kr.chapchap.report.api.response.ReportBannerResponse;
 import kr.chapchap.report.api.response.ShareLinkResponse;
 import kr.chapchap.report.application.command.AggregateMonthlyReportCommand;
 import kr.chapchap.report.application.command.CurrentStatusCommand;
 import kr.chapchap.report.application.command.GetMonthlyReportCommand;
+import kr.chapchap.report.application.command.MarkReportViewedCommand;
 import kr.chapchap.report.application.info.CurrentStatusInfo;
 import kr.chapchap.report.application.info.MonthlyReportAggregationResultInfo;
 import kr.chapchap.report.application.info.MonthlyReportInfo;
 import kr.chapchap.report.application.service.MonthlyReportAggregationService;
 import kr.chapchap.report.application.service.MonthlyReportQueryService;
+import kr.chapchap.report.application.service.ReportBannerQueryService;
 import kr.chapchap.report.application.service.ReportQueryService;
+import kr.chapchap.report.application.service.ReportViewCommandService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,6 +46,30 @@ public class ReportController {
     private final ReportQueryService reportQueryService;
     private final MonthlyReportQueryService monthlyReportQueryService;
     private final MonthlyReportAggregationService monthlyReportAggregationService;
+    private final ReportBannerQueryService reportBannerQueryService;
+    private final ReportViewCommandService reportViewCommandService;
+
+    @Operation(
+            summary = "월간 리포트 배너 조회",
+            description = "지난달 리포트 정보(없으면 null)와, 생성된 리포트가 있는 가장 최근 연월(없으면 null)을 조회한다."
+    )
+    @GetMapping("/banner")
+    public ApiResponse<ReportBannerResponse> getBanner(@ChapChapUserId Long userId) {
+        return ApiResponse.success(ReportBannerResponse.from(reportBannerQueryService.getBanner(userId)));
+    }
+
+    @Operation(
+            summary = "리포트 열람 처리",
+            description = "사용자가 해당 리포트 화면을 실제로 봤을 때 호출한다. 상세 조회 API와는 별개이며, 이미 열람 처리된 리포트는 그대로 둔다."
+    )
+    @PostMapping("/{reportId}/view")
+    public ApiResponse<Void> markAsViewed(
+            @ChapChapUserId Long userId,
+            @Parameter(description = "리포트 ID") @PathVariable Long reportId
+    ) {
+        reportViewCommandService.markAsViewed(new MarkReportViewedCommand(userId, reportId));
+        return ApiResponse.ok();
+    }
 
     @Operation(
             summary = "현재 리포트 현황 조회",

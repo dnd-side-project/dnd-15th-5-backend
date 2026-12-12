@@ -69,6 +69,12 @@ public class Report {
     @Column(name = "share_token", unique = true, length = 36)
     private String shareToken;
 
+    @Column(name = "is_viewed", nullable = false)
+    private boolean viewed = false;
+
+    @Column(name = "viewed_at")
+    private LocalDateTime viewedAt;
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -96,5 +102,13 @@ public class Report {
             shareToken = UUID.randomUUID().toString();
         }
         return shareToken;
+    }
+
+    public void markAsViewed(LocalDateTime now) {
+        if (this.viewed) {
+            return;
+        }
+        this.viewed = true;
+        this.viewedAt = now;
     }
 }
